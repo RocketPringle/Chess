@@ -4,7 +4,11 @@ using System.Text;
 
 namespace Chess.ChessLogic.Pieces
 {
-    internal class Pawn
+    public class Pawn : Piece
     {
+        public Pawn(Position position, bool isWhite)
+            : base(PieceType.Pawn, position, isWhite)
+        {
+        }
     }
 }

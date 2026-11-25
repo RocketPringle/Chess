@@ -4,7 +4,11 @@ using System.Text;
 
 namespace Chess.ChessLogic.Pieces
 {
-    internal class Rook
+    public class Rook : Piece
     {
+        public Rook(Position position, bool isWhite)
+            : base(PieceType.Rook, position, isWhite)
+        {
+        }
     }
 }

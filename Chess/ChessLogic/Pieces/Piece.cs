@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Chess.ChessLogic;
 
 /* 
  * each piece needs:
@@ -8,8 +9,9 @@ using System.Text;
  * ok i think for this ^ im going to go with a class bc everything else has a class it also (maybe) makes code +readable to see smth return type Position then int[] iykwim
  * 
  * type (could maybe be a subclass setup of piece and use polymorphism for a move method? or just a string idk which is better practice...) *idk depends*
- * aha i made Pieces/ and that has the subclasses and its looks nice and organised and i can do cool polymorphism too
- * ok enums exist im combining the ideas
+ * aha i made Pieces/ and that has the subclasses and its looks nice and organised and i can do cool polymorphism too and itll be a string
+ * enums are better so i dont mistype im using them ill learn them when future me has to write it (haha future me)
+ * 
  * 
  * value - attached to type in some way wtv that means ill figure it out (maybe this would be in game.cs ill see)
  * ^ this is going in the subclasses all day (and in here i think i need to do that idk if subclasses can have properties that the superclass doesnt - will google)
@@ -20,8 +22,22 @@ using System.Text;
 
 namespace Chess.ChessLogic.Pieces
 {
-    internal class Piece
+    public abstract class Piece
     {
+        public PieceType Type { get; }
+        public Position Position { get; private set; }
+        public bool IsWhite { get; }
         
+        protected Piece(PieceType type, Position position, bool isWhite)
+        {
+            Type = type;
+            Position = position;
+            IsWhite = isWhite;
+        }
+
+        public void SetPosition(Position position)
+        {
+            Position = position;
+        }
     }
 }
