@@ -35,9 +35,17 @@ namespace Chess.ChessLogic.Pieces
             IsWhite = isWhite;
         }
 
-        public void SetPosition(Position position)
+        public bool TryMove(Position endPosition, Board board)
         {
-            Position = position;
+            bool legal = MoveLegalityChecker.Check(Position, endPosition, Type, board);
+            Position = legal ? endPosition : Position;
+            return legal;
         }
+
+        public void SetPosition(Position endPosition)
+        {
+            Position = endPosition;
+        }
+
     }
 }

@@ -7,7 +7,7 @@ namespace Chess.ChessLogic
 {
     internal class Board
     {
-        public Piece[,] BoardState { get; }
+        public Piece[,] BoardState { get; private set; }
 
         public Board(Piece[,] initialState)
         {

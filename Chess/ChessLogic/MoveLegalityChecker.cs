@@ -9,8 +9,12 @@ namespace Chess.ChessLogic
     {
         public bool Check(Position start, Position end, Piece piece, Board board)
         {
+            Board checkBoard = board;
+            Piece testPiece = checkBoard.GetPiece(start);
+            testPiece.SetPosition(end);
+            bool notCheck = !IsCheck.Check(board, piece.IsWhite);
             // chance this can have OutOfRangeException if like trying to calc rook on open file or something that could technically move off the board so must make sure end.Row < 8
-            if (board.GetPiece(end)?.IsWhite != piece.IsWhite) // this once contained board.GetPiece(end) == null || ... but board.GetPiece(end)?.IsWhite != piece.IsWhite returns true if board.GetPiece(end)?.IsWhite is null 'f' in chat for lost board.GetPiece(end) == null :(
+            if (board.GetPiece(end)?.IsWhite != piece.IsWhite && notCheck) // this once contained board.GetPiece(end) == null || ... but board.GetPiece(end)?.IsWhite != piece.IsWhite returns true if board.GetPiece(end)?.IsWhite is null 'f' in chat for lost board.GetPiece(end) == null :(
             {
                 switch (piece.Type)
                 {
