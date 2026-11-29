@@ -7,23 +7,26 @@ namespace Chess.ChessLogic
 {
     internal class IsStalemate
     {
-        // also super inefficient fix it NOW (when u see ts)
-        public bool CheckStaleMate(Board board, bool isWhiteTurn)
+        public static bool Check(Board board, bool isWhiteTurn)
         {
-            for (int x = 0; x < 8; i++)
+            if (IsCheck.Check(board, isWhiteTurn))
             {
-                for (int y = 0; y < 8; y++)
+                return false;
+            }
+
+            for (int row = 0; row < 8; row++)
+            {
+                for (int column = 0; column < 8; column++)
                 {
-                    Piece piece = board.GetPiece(new Position(y,x));
-                    if (piece != null)
+                    Piece? piece = board.GetPiece(new Position(row, column));
+                    if (piece != null && piece.IsWhite == isWhiteTurn &&
+                        GetLegalMoves.GetMoves(piece, board).Count > 0)
                     {
-                        if (GetLegalMoves.GetLegalMoves(piece, board).Count > 0)
-                        {
-                            return false;
-                        }
+                        return false;
                     }
                 }
             }
+
             return true;
         }
     }

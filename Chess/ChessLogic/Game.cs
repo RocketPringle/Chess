@@ -6,12 +6,7 @@ namespace Chess.ChessLogic
 {
     internal class Game
     {
-        bool isWhiteTurn;
-        //GameState gameState;
-
-        Board board = SetupBoard.Setup();
-
-        while ((IsStalemate.Check(board, isWhiteTurn) != true) && (IsCheckmate.Check(board, isWhiteTurn) != true))
+        public void Run()
         {
             /* 
             * tell gui who's turn it is
@@ -23,9 +18,19 @@ namespace Chess.ChessLogic
             * update turn
             * while loop happens again make sure to update it to accept check as that isnt gg
             */
+
+        bool isWhiteTurn = true;
+            Board board = SetupBoard.Setup();
+
+            while (!IsStalemate.Check(board, isWhiteTurn) && !IsCheckmate.Check(board, isWhiteTurn))
+            {
+                Console.WriteLine("Waiting for a move.");
+            }
         }
         /*
         * only way to get here is mate/stalemate therefore tell the gui which it was and get it to update and tell the user
         */
     }
 }
+
+// this needs a complete overhaul and OOP-ification tbd rn i cba

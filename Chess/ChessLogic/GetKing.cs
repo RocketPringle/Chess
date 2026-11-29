@@ -7,19 +7,21 @@ namespace Chess.ChessLogic
 {
     internal class GetKing
     {
-        public Piece GetKing(Board board, bool isWhite)
+        public static Piece Find(Board board, bool isWhite)
         {
-            for (int x = 0; x < 8; i++)
+            for (int row = 0; row < 8; row++)
             {
-                for (int y = 0; y < 8; y++)
+                for (int column = 0; column < 8; column++)
                 {
-                    Piece piece = board.GetPiece(new Position(y,x));
-                    if (piece.Type == PieceType.King && piece.IsWhite == isWhite)
+                    Piece? piece = board.GetPiece(new Position(row, column));
+                    if (piece != null && piece.Type == PieceType.King && piece.IsWhite == isWhite)
                     {
-                        return = piece;
+                        return piece;
                     }
                 }
             }
+
+            throw new InvalidOperationException("The board does not contain a king for the specified side.");
         }
     }
 }

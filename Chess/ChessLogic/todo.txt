@@ -1,0 +1,16 @@
+Pawns:
+promotions
+en croissant
+
+castling
+
+draws:
+threefold
+50 move
+i think 20 move rule exists
+insufeficent material 
+
+gui:
+all of it       - next
+
+cleanup stuff i dont use 

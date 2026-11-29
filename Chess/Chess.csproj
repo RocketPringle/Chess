@@ -8,4 +8,61 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Remove="Assets\Pieces\Chess_bd.png" />
+    <None Remove="Assets\Pieces\Chess_bl.png" />
+    <None Remove="Assets\Pieces\Chess_kd.png" />
+    <None Remove="Assets\Pieces\Chess_kl.png" />
+    <None Remove="Assets\Pieces\Chess_nd.png" />
+    <None Remove="Assets\Pieces\Chess_nl.png" />
+    <None Remove="Assets\Pieces\Chess_pd.png" />
+    <None Remove="Assets\Pieces\Chess_pl.png" />
+    <None Remove="Assets\Pieces\Chess_qd.png" />
+    <None Remove="Assets\Pieces\Chess_ql.png" />
+    <None Remove="Assets\Pieces\Chess_rd.png" />
+    <None Remove="Assets\Pieces\Chess_rl.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Pieces\Chess_kl.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Pieces\Chess_bd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_bl.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_kd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_nd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_nl.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_pd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_pl.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_qd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_ql.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_rd.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Assets\Pieces\Chess_rl.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
 </Project>

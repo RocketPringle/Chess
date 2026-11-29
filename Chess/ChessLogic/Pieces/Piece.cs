@@ -37,9 +37,7 @@ namespace Chess.ChessLogic.Pieces
 
         public bool TryMove(Position endPosition, Board board)
         {
-            bool legal = MoveLegalityChecker.Check(Position, endPosition, Type, board);
-            Position = legal ? endPosition : Position;
-            return legal;
+            return board.MovePiece(Position, endPosition);
         }
 
         public void SetPosition(Position endPosition)

@@ -11,7 +11,9 @@ namespace Chess.ChessLogic
     // ty copy pasting + edit
     public enum GameState
     {
-        // put stuff in here pls idc rn
-        base
+        None,
+        Check,
+        Checkmate,
+        Stalemate
     }
 }

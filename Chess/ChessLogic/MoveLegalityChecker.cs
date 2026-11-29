@@ -7,56 +7,60 @@ namespace Chess.ChessLogic
 {
     internal class MoveLegalityChecker
     {
-        public bool Check(Position start, Position end, Piece piece, Board board)
+        public static bool Check(Position start, Position end, Piece piece, Board board)
         {
-            Board checkBoard = board;
-            Piece testPiece = checkBoard.GetPiece(start);
-            testPiece.SetPosition(end);
-            bool notCheck = !IsCheck.Check(board, piece.IsWhite);
-            // chance this can have OutOfRangeException if like trying to calc rook on open file or something that could technically move off the board so must make sure end.Row < 8
-            if (board.GetPiece(end)?.IsWhite != piece.IsWhite && notCheck) // this once contained board.GetPiece(end) == null || ... but board.GetPiece(end)?.IsWhite != piece.IsWhite returns true if board.GetPiece(end)?.IsWhite is null 'f' in chat for lost board.GetPiece(end) == null :(
+            if (start.Row < 0 || start.Row >= 8 || start.Column < 0 || start.Column >= 8 ||
+                end.Row < 0 || end.Row >= 8 || end.Column < 0 || end.Column >= 8 ||
+                start.Equals(end) || board.GetPiece(end)?.IsWhite == piece.IsWhite)
             {
-                switch (piece.Type)
-                {
-                    case PieceType.Pawn:
-                        return CheckPawn(start, end, piece.IsWhite, board);
-                    case PieceType.Knight:
-                        return CheckKnight(start, end);
-                    case PieceType.Rook:
-                        return CheckRook(start, end, board);
-                    case PieceType.Bishop:
-                        return CheckBishop(start, end, board);
-                    case PieceType.Queen:
-                        return CheckQueen(start, end, board);
-                    case PieceType.King:
-                        return CheckKing(start, end);
-                    default:
-                        return false;
-                }
+                return false;
             }
 
-            return false;
+            bool geometryLegal = piece.Type switch
+            {
+                PieceType.Pawn => CheckPawn(start, end, piece.IsWhite, board),
+                PieceType.Knight => CheckKnight(start, end),
+                PieceType.Rook => CheckRook(start, end, board),
+                PieceType.Bishop => CheckBishop(start, end, board),
+                PieceType.Queen => CheckQueen(start, end, board),
+                PieceType.King => CheckKing(start, end),
+                _ => false
+            };
+
+            if (!geometryLegal)
+            {
+                return false;
+            }
+
+            Board testBoard = board.Clone();
+            testBoard.MovePieceUnchecked(start, end);
+            return !IsCheck.Check(testBoard, piece.IsWhite);
         }
 
-        private bool CheckPawn(Position start, Position end, bool isWhite, Board board)
+        private static bool CheckPawn(Position start, Position end, bool isWhite, Board board)
         {
+            int direction = isWhite ? 1 : -1;
+
             if (Math.Abs(start.Column - end.Column) == 1 &&
-                Math.Abs(start.Row - end.Row) == 1 &&
-                board.GetPiece(end) != null)
+                end.Row - start.Row == direction &&
+                board.GetPiece(end) != null && board.GetPiece(end)!.IsWhite != isWhite)
             {
                 return true;
             }
 
             if (start.Column == end.Column &&
-                (start.Row - end.Row == (isWhite ? 1 : -1) ||
-                (start.Row - end.Row == (isWhite ? 2 : -2) &&
-                start.Row == (isWhite ? 1 : 6))) &&
-                board.GetPiece(
-                    new Position(
-                        start.Row + (isWhite ? 1 : -1),
-                        start.Column
-                    )
-                ) == null)
+                end.Row - start.Row == direction &&
+                board.GetPiece(end) == null)
+            {
+                return true;
+            }
+
+            int startingRow = isWhite ? 1 : 6;
+            if (start.Column == end.Column &&
+                start.Row == startingRow &&
+                end.Row - start.Row == 2 * direction &&
+                board.GetPiece(end) == null &&
+                board.GetPiece(new Position(start.Row + direction, start.Column)) == null)
             {
                 return true;
             }
@@ -64,14 +68,14 @@ namespace Chess.ChessLogic
             return false;
         }
 
-        private bool CheckKnight(Position start, Position end)
+        private static bool CheckKnight(Position start, Position end)
         {
             int rowDiff = Math.Abs(end.Row - start.Row);
             int columnDiff = Math.Abs(end.Column - start.Column);
             return rowDiff > 0 && columnDiff > 0 && rowDiff + columnDiff == 3;
         }
 
-        private bool CheckRook(Position start, Position end, Board board)
+        private static bool CheckRook(Position start, Position end, Board board)
         {
             if (start.Row == end.Row)
             {
@@ -110,7 +114,7 @@ namespace Chess.ChessLogic
             return false;
         }
 
-        private bool CheckBishop(Position start, Position end, Board board)
+        private static bool CheckBishop(Position start, Position end, Board board)
         {
             int rowDiff = Math.Abs(start.Row - end.Row);
             int columnDiff = Math.Abs(start.Column - end.Column);
@@ -137,13 +141,13 @@ namespace Chess.ChessLogic
             return false;
         }
 
-        private bool CheckQueen(Position start, Position end, Board board)
+        private static bool CheckQueen(Position start, Position end, Board board)
         {
             return CheckRook(start, end, board) ||
                    CheckBishop(start, end, board);
         }
 
-        private bool CheckKing(Position start, Position end)  // NOTE: IN FUTURE PREVENT MOVING INTO CHECK + ADD CASTLE
+        private static bool CheckKing(Position start, Position end)  // NOTE: IN FUTURE PREVENT MOVING INTO CHECK + ADD CASTLE
         {
             int rowDiff = Math.Abs(start.Row - end.Row);
             int columnDiff = Math.Abs(start.Column - end.Column);
