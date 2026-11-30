@@ -20,15 +20,16 @@ namespace Chess.ChessGUI
     /// </summary>
     public partial class MainWindow : Window
     {
-        private Board board;
+        private Game game;
         private Position? selectedPosition;
         private List<Position> legalMoves = new List<Position>();
         private Dictionary<Button, Ellipse> moveIndicators = new Dictionary<Button, Ellipse>();
+        private Dictionary<Button, Ellipse> checkIndicators = new Dictionary<Button, Ellipse>();
 
         public MainWindow()
         {
             InitializeComponent();
-            board = SetupBoard.Setup();
+            game = new Game();
             BuildBoard();
         }
         private Image GetPieceImage(Piece piece)
@@ -61,8 +62,9 @@ namespace Chess.ChessGUI
                 {
                     Button square = new Button();
                     Ellipse indicator = new Ellipse();
+                    Ellipse checkIndicator = new Ellipse();
                     Position position = new Position(row, column);
-                    Piece? piece = board.GetPiece(position);
+                    Piece? piece = game.Board.GetPiece(position);
                     Grid grid = new Grid();
 
                     square.Tag = position;
@@ -72,20 +74,40 @@ namespace Chess.ChessGUI
                     square.VerticalContentAlignment = VerticalAlignment.Stretch;
 
                     indicator.Visibility = Visibility.Hidden;
-                    indicator.Width = 16;
-                    indicator.Height = 16;
-                    indicator.HorizontalAlignment = HorizontalAlignment.Center;
-                    indicator.VerticalAlignment = VerticalAlignment.Center;
-                    indicator.Fill = Brushes.Black;
-                    indicator.Opacity = 0.3;
+                    indicator.StrokeThickness = 4;
+                    indicator.Opacity = 0.2;
+
+                    checkIndicator.Visibility = Visibility.Hidden;
+                    checkIndicator.Fill = Brushes.Red;
+                    checkIndicator.Opacity = 0.3;
 
                     moveIndicators.Add(square, indicator);
+                    checkIndicators.Add(square, checkIndicator);
                     grid.Children.Add(indicator);
+                    grid.Children.Insert(0,checkIndicator);
                     square.Content = grid;
                     ChessBoard.Children.Add(square);
                 }
             }
             UpdateBoardDisplay();
+        }
+        private void UpdateStatusText()
+        {
+            switch (game.CurrentState)
+            {
+                case GameState.Playing:
+                    StatusText.Text = game.IsWhiteTurn ? "Whites turn" : "Blacks turn";
+                    break;
+                case GameState.Check:
+                    StatusText.Text = game.IsWhiteTurn ? "White is in check" : "Black is in check.";
+                    break;
+                case GameState.Checkmate:
+                    StatusText.Text = game.IsWhiteTurn ? "Black wins! Checkmate." : "White wins! Checkmate.";
+                    break;
+                case GameState.Stalemate:
+                    StatusText.Text = "Draw, stalemate.";
+                    break;
+            }
         }
         private void Square_Click(object sender, RoutedEventArgs e)
         {
@@ -93,35 +115,48 @@ namespace Chess.ChessGUI
             {
                 if (square.Tag is Position position)
                 {
-                    if (selectedPosition != null && legalMoves.Exists(move => move.Row == position.Row && move.Column == position.Column))
+                    if (!position.Equals(selectedPosition))
                     {
-                        Piece? piece = board.GetPiece(selectedPosition);
-                        if (piece?.TryMove(position, board) == true)
+                        if (selectedPosition != null && legalMoves.Exists(move => move.Row == position.Row && move.Column == position.Column))
                         {
-                            selectedPosition = null;
-                            legalMoves.Clear();
-                            UpdateBoardDisplay();
+                            if (game.TryMove(selectedPosition, position))
+                            {
+                                selectedPosition = null;
+                                legalMoves.Clear();
+                                UpdateBoardDisplay();
+                                UpdateStatusText();
+                                switch (game.CurrentState)
+                                {
+                                    case GameState.Checkmate:
+                                        MessageBox.Show(game.IsWhiteTurn ? "CHECXKMATE BLACK WINS": "CHECKMATE WHITE WINS", "geeg");
+                                        break;
+                                    case GameState.Stalemate:
+                                        MessageBox.Show("STALEMATE", "geeg");
+                                        break;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            List<Position>? moves = game.GetLegalMovesFrom(position);
+                            if (moves != null)
+                            {
+                                legalMoves = moves;
+                                selectedPosition = position;
+                            }
+                            else
+                            {
+                                legalMoves.Clear();
+                                selectedPosition = null;
+                            }
                         }
                     }
                     else
                     {
-                        Piece? piece = board.GetPiece(position);
-                        if (piece != null)
-                        {
-                            if (selectedPosition == null ||
-                                position.Row != selectedPosition.Row || position.Column != selectedPosition.Column)
-                            {
-                                selectedPosition = position;
-                                legalMoves = GetLegalMoves.GetMoves(piece, board);
-                            }
-                            else
-                            {
-                                selectedPosition = null;
-                                legalMoves.Clear();
-                            }
-                            UpdateBoardDisplay();
-                        }
+                        selectedPosition = null;
+                        legalMoves.Clear();
                     }
+                    UpdateBoardDisplay();
                 }
             }
         }
@@ -132,7 +167,8 @@ namespace Chess.ChessGUI
                 if (square.Tag is Position position)
                 {
                     Ellipse indicator = moveIndicators[square];
-                    Piece? piece = board.GetPiece(position);
+                    Ellipse checkIndicator = checkIndicators[square];
+                    Piece? piece = game.Board.GetPiece(position);
 
                     if (selectedPosition != null && position.Equals(selectedPosition))
                     {
@@ -164,27 +200,44 @@ namespace Chess.ChessGUI
                         }
                         if (piece != null)
                         {
-                            grid.Children.Insert(0, GetPieceImage(piece));
+                            grid.Children.Insert(1, GetPieceImage(piece));
                         }
                     }
-
-                    
 
                     if (legalMoves.Exists(move => move.Equals(position)))
                     {
                         indicator.Visibility = Visibility.Visible;
-                        if (board.GetPiece(position) == null)
+                        if (game.Board.GetPiece(position) == null)
                         {
-                            // make dot
+                            indicator.Fill = Brushes.Black;
+                            indicator.Stroke = Brushes.Transparent;
+                            indicator.Width = 16;
+                            indicator.Height = 16;
+                            indicator.HorizontalAlignment = HorizontalAlignment.Center;
+                            indicator.VerticalAlignment = VerticalAlignment.Center;
                         }
                         else
                         {
-                            // make circle
+                            indicator.Fill = Brushes.Transparent;
+                            indicator.Stroke = Brushes.Black;
+                            indicator.Width = double.NaN;
+                            indicator.Height = double.NaN;
+                            indicator.HorizontalAlignment = HorizontalAlignment.Stretch;
+                            indicator.VerticalAlignment = VerticalAlignment.Stretch;
                         }
                     }
                     else
                     {
                         indicator.Visibility = Visibility.Hidden;
+                    }
+
+                    if ((game.CurrentState == GameState.Check || game.CurrentState == GameState.Checkmate) && game.Board.GetPiece(position)?.Type == PieceType.King && game.Board.GetPiece(position)?.IsWhite == game.IsWhiteTurn)
+                    {
+                        checkIndicator.Visibility = Visibility.Visible;
+                    }
+                    else
+                    {
+                        checkIndicator.Visibility = Visibility.Hidden;
                     }
                 }
             }

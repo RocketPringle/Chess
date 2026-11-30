@@ -33,7 +33,7 @@ namespace Chess.ChessLogic
             return piece.Type switch
             {
                 PieceType.Pawn => Math.Abs(target.Column - start.Column) == 1 &&
-                                   target.Row - start.Row == (piece.IsWhite ? 1 : -1),
+                                   target.Row - start.Row == (piece.IsWhite ? -1 : 1),
                 PieceType.Knight => (Math.Abs(target.Row - start.Row) + Math.Abs(target.Column - start.Column) == 3) &&
                                     target.Row != start.Row && target.Column != start.Column,
                 PieceType.Rook => IsClearLine(board, start, target) &&

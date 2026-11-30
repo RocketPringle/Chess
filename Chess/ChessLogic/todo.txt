@@ -11,6 +11,6 @@ i think 20 move rule exists
 insufeficent material 
 
 gui:
-all of it       - next
+all of it       - done pretty much, beautification maybe sur la futur
 
 cleanup stuff i dont use 

@@ -8,5 +8,6 @@
         Title="Chess" Height="450" Width="800">
     <Grid>
         <UniformGrid Rows="8" Columns="8" x:Name="ChessBoard" Margin="93,51,357,33"/>
+        <TextBlock x:Name="StatusText" Text="Whites turn" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-275,10,0,0"/>
     </Grid>
 </Window>

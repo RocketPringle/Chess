@@ -11,7 +11,7 @@ namespace Chess.ChessLogic
     // ty copy pasting + edit
     public enum GameState
     {
-        None,
+        Playing,
         Check,
         Checkmate,
         Stalemate

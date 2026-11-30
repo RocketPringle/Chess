@@ -1,14 +1,75 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Chess.ChessLogic.Pieces;
 
 namespace Chess.ChessLogic
 {
     internal class Game
     {
+        public Board Board { get; private set; }
+        public bool IsWhiteTurn { get; private set; }
+        public GameState CurrentState { get; private set; }
 
+        public Game()
+        {
+            Board = SetupBoard.Setup();
+            IsWhiteTurn = true;
+            CurrentState = GameState.Playing;
+        }
+        /// <summary>
+        /// Attempts to move a piece between two board positions.
+        /// </summary>
+        /// <remarks>The turn changes to the opposing player only after a successful move.</remarks>
+        /// <param name="startPosition">The starting position of the piece.</param>
+        /// <param name="endPosition">The destination position of the piece.</param>
+        /// <returns><see langword="true"/> if the piece moved successfully; otherwise, <see langword="false"/>.</returns>
+        public bool TryMove(Position startPosition, Position endPosition)
+        {
+            Piece? startPiece = Board.GetPiece(startPosition);
+            if (startPiece == null || startPiece.IsWhite != IsWhiteTurn)
+            {
+                return false;
+            }
+            if (Board.MovePiece(startPosition, endPosition))
+            {
+                IsWhiteTurn = !IsWhiteTurn;
+                CurrentState = CheckState();
+                return true;
+            }
+            return false;
+        }
+        /// <summary>
+        /// Gets the legal moves for the piece at the specified position.
+        /// </summary>
+        /// <param name="position">The position containing the piece.</param>
+        /// <returns>The legal moves for the piece when it belongs to the player whose turn it is; otherwise, <see
+        /// langword="null"/>.</returns>
+        public List<Position>? GetLegalMovesFrom(Position position)
+        {
+            Piece? piece = Board.GetPiece(position);
+            if (piece == null || piece.IsWhite != IsWhiteTurn)
+            {
+                return null;
+            }
+            return GetLegalMoves.GetMoves(piece, Board);
+        }
+        /// <summary>
+        /// Determines the current state of the chess game.
+        /// </summary>
+        /// <returns>The game state based on the presence of legal moves and whether the current player's king is in check.</returns>
+        private GameState CheckState()
+        {
+            return (IsCheck.Check(Board, IsWhiteTurn), HasLegalMoves.Check(IsWhiteTurn, Board)) switch
+            {
+                (true, false) => GameState.Checkmate,
+                (false, false) => GameState.Stalemate,
+                (true, true) => GameState.Check,
+                (false, true) => GameState.Playing
+            };
+        }
     }
 }
 
 // this needs a complete overhaul and OOP-ification tbd rn i cba
-// rn i CAN ba so bye bye
+// rn i CAN ba so bye bye old code hello peak

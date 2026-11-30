@@ -27,19 +27,13 @@ namespace Chess.ChessLogic.Pieces
         public PieceType Type { get; }
         public Position Position { get; private set; }
         public bool IsWhite { get; }
-        
+
         protected Piece(PieceType type, Position position, bool isWhite)
         {
             Type = type;
             Position = position;
             IsWhite = isWhite;
         }
-
-        public bool TryMove(Position endPosition, Board board)
-        {
-            return board.MovePiece(Position, endPosition);
-        }
-
         public void SetPosition(Position endPosition)
         {
             Position = endPosition;
