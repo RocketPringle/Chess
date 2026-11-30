@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Chess.ChessLogic.Pieces;
@@ -39,7 +39,7 @@ namespace Chess.ChessLogic
 
         private static bool CheckPawn(Position start, Position end, bool isWhite, Board board)
         {
-            int direction = isWhite ? 1 : -1;
+            int direction = isWhite ? -1 : 1;
 
             if (Math.Abs(start.Column - end.Column) == 1 &&
                 end.Row - start.Row == direction &&
@@ -55,7 +55,7 @@ namespace Chess.ChessLogic
                 return true;
             }
 
-            int startingRow = isWhite ? 1 : 6;
+            int startingRow = isWhite ? 6 : 1;
             if (start.Column == end.Column &&
                 start.Row == startingRow &&
                 end.Row - start.Row == 2 * direction &&

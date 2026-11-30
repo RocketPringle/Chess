@@ -1,4 +1,4 @@
-﻿using Chess.ChessLogic;
+using Chess.ChessLogic;
 using Chess.ChessLogic.Pieces;
 using System.Data.Common;
 using System.Text;
@@ -44,13 +44,8 @@ namespace Chess.ChessGUI
                 _ => ""
             }; 
 
-            string path = $"pack://application:,,,/Assets/Pieces/Chess_{pieceCode}.png";
-            BitmapImage bitmapImage = new BitmapImage();
-            bitmapImage.BeginInit();
-
-            bitmapImage.UriSource = new Uri(path, UriKind.Absolute);
-
-            bitmapImage.EndInit();
+            string path = $"/Chess;component/Assets/Pieces/Chess_{pieceCode}.png";
+            BitmapImage bitmapImage = new BitmapImage(new Uri(path, UriKind.Relative));
 
             Image image = new Image();
             image.Source = bitmapImage;
@@ -85,12 +80,6 @@ namespace Chess.ChessGUI
                     indicator.Opacity = 0.3;
 
                     moveIndicators.Add(square, indicator);
-
-                    if (piece != null)
-                    {
-                        grid.Children.Add(GetPieceImage(piece));
-                    }
-
                     grid.Children.Add(indicator);
                     square.Content = grid;
                     ChessBoard.Children.Add(square);
@@ -104,21 +93,34 @@ namespace Chess.ChessGUI
             {
                 if (square.Tag is Position position)
                 {
-                    Piece? piece = board.GetPiece(position);
-                    if (piece != null)
+                    if (selectedPosition != null && legalMoves.Exists(move => move.Row == position.Row && move.Column == position.Column))
                     {
-                        if (selectedPosition == null ||
-                            position.Row != selectedPosition.Row || position.Column != selectedPosition.Column)
-                        {
-                            selectedPosition = position;
-                            legalMoves = GetLegalMoves.GetMoves(piece, board);
-                        }
-                        else
+                        Piece? piece = board.GetPiece(selectedPosition);
+                        if (piece?.TryMove(position, board) == true)
                         {
                             selectedPosition = null;
                             legalMoves.Clear();
+                            UpdateBoardDisplay();
                         }
-                        UpdateBoardDisplay();
+                    }
+                    else
+                    {
+                        Piece? piece = board.GetPiece(position);
+                        if (piece != null)
+                        {
+                            if (selectedPosition == null ||
+                                position.Row != selectedPosition.Row || position.Column != selectedPosition.Column)
+                            {
+                                selectedPosition = position;
+                                legalMoves = GetLegalMoves.GetMoves(piece, board);
+                            }
+                            else
+                            {
+                                selectedPosition = null;
+                                legalMoves.Clear();
+                            }
+                            UpdateBoardDisplay();
+                        }
                     }
                 }
             }
@@ -130,8 +132,9 @@ namespace Chess.ChessGUI
                 if (square.Tag is Position position)
                 {
                     Ellipse indicator = moveIndicators[square];
+                    Piece? piece = board.GetPiece(position);
 
-                    if (selectedPosition != null && position.Row == selectedPosition.Row && position.Column == selectedPosition.Column)
+                    if (selectedPosition != null && position.Equals(selectedPosition))
                     {
                         square.Background = Brushes.Yellow;
                     }
@@ -143,7 +146,31 @@ namespace Chess.ChessGUI
                     {
                         square.Background = Brushes.Beige;
                     }
-                    if (legalMoves.Exists(move => move.Row == position.Row && move.Column == position.Column))
+
+                    Image? imageRemove = null;
+                    if (square.Content is Grid grid)
+                    {
+                        foreach (object child in grid.Children)
+                        {
+                            if (child is Image image)
+                            {
+                                imageRemove = image;
+                                break;
+                            }
+                        }
+                        if (imageRemove != null)
+                        {
+                            grid.Children.Remove(imageRemove);
+                        }
+                        if (piece != null)
+                        {
+                            grid.Children.Insert(0, GetPieceImage(piece));
+                        }
+                    }
+
+                    
+
+                    if (legalMoves.Exists(move => move.Equals(position)))
                     {
                         indicator.Visibility = Visibility.Visible;
                         if (board.GetPiece(position) == null)
