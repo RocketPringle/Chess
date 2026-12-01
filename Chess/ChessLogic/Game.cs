@@ -11,11 +11,20 @@ namespace Chess.ChessLogic
         public bool IsWhiteTurn { get; private set; }
         public GameState CurrentState { get; private set; }
 
-        public Game()
+        public Game(bool FENGame = false, Board board = null, bool isWhiteTurn = true)
         {
-            Board = SetupBoard.Setup();
-            IsWhiteTurn = true;
-            CurrentState = GameState.Playing;
+            if (!FENGame)
+            {
+                Board = SetupBoard.Setup();
+                IsWhiteTurn = true;
+                CurrentState = GameState.Playing;
+            }
+            else
+            {
+                Board = board;
+                IsWhiteTurn = isWhiteTurn;
+                CurrentState = CheckState();
+            }
         }
         /// <summary>
         /// Attempts to move a piece between two board positions.
