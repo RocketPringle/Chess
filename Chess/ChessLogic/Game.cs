@@ -35,6 +35,14 @@ namespace Chess.ChessLogic
             {
                 IsWhiteTurn = !IsWhiteTurn;
                 CurrentState = CheckState();
+                if (startPiece is King king)
+                {
+                    king.HasMoved = true;
+                }
+                if (startPiece is Rook rook)
+                {
+                    rook.HasMoved = true;
+                }
                 return true;
             }
             return false;
@@ -68,8 +76,26 @@ namespace Chess.ChessLogic
                 (false, true) => GameState.Playing
             };
         }
+        public void RefreshState()
+        {
+            CurrentState = CheckState();
+        }
+
+        public Piece? CheckPromotions()
+        {
+            for (int row = 0; row < 8; row++)
+            {
+                for (int column = 0; column < 8; column++)
+                {
+                    Piece? piece = Board.GetPiece(new Position(row, column));
+                    if (piece?.Type == PieceType.Pawn && piece?.Position.Row == (piece?.IsWhite == true ? 0 : 7))
+                    {
+                        return piece;
+                    }
+                }
+            }
+            return null;
+        }
     }
 }
-
-// this needs a complete overhaul and OOP-ification tbd rn i cba
-// rn i CAN ba so bye bye old code hello peak
+// hello peak

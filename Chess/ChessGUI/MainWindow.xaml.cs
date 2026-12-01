@@ -25,6 +25,7 @@ namespace Chess.ChessGUI
         private List<Position> legalMoves = new List<Position>();
         private Dictionary<Button, Ellipse> moveIndicators = new Dictionary<Button, Ellipse>();
         private Dictionary<Button, Ellipse> checkIndicators = new Dictionary<Button, Ellipse>();
+        private Piece? pendingPromotionPiece;
 
         public MainWindow()
         {
@@ -111,6 +112,10 @@ namespace Chess.ChessGUI
         }
         private void Square_Click(object sender, RoutedEventArgs e)
         {
+            if (PromotionPopup.IsOpen)
+            {
+                return;
+            }
             if (sender is Button square)
             {
                 if (square.Tag is Position position)
@@ -123,16 +128,28 @@ namespace Chess.ChessGUI
                             {
                                 selectedPosition = null;
                                 legalMoves.Clear();
-                                UpdateBoardDisplay();
-                                UpdateStatusText();
-                                switch (game.CurrentState)
+                                Piece? promotionPiece = game.CheckPromotions();
+                                if (promotionPiece != null)
                                 {
-                                    case GameState.Checkmate:
-                                        MessageBox.Show(game.IsWhiteTurn ? "CHECXKMATE BLACK WINS": "CHECKMATE WHITE WINS", "geeg");
-                                        break;
-                                    case GameState.Stalemate:
-                                        MessageBox.Show("STALEMATE", "geeg");
-                                        break;
+                                    pendingPromotionPiece = promotionPiece;
+                                    PromotionPopup.PlacementTarget = square;
+                                    PromotionPopup.IsOpen = true;
+                                }
+                                else 
+                                {
+                                    game.RefreshState();
+                                    UpdateBoardDisplay();
+                                    UpdateStatusText();
+
+                                    switch (game.CurrentState)
+                                    {
+                                        case GameState.Checkmate:
+                                            MessageBox.Show(game.IsWhiteTurn ? "CHECXKMATE BLACK WINS" : "CHECKMATE WHITE WINS", "geeg");
+                                            break;
+                                        case GameState.Stalemate:
+                                            MessageBox.Show("STALEMATE", "geeg");
+                                            break;
+                                   }
                                 }
                             }
                         }
@@ -238,6 +255,40 @@ namespace Chess.ChessGUI
                     else
                     {
                         checkIndicator.Visibility = Visibility.Hidden;
+                    }
+                }
+            }
+        }
+
+        private void PromotionButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string tag)
+            {
+                PieceType promoType = tag switch
+                {
+                    "Queen" => PieceType.Queen,
+                    "Rook" => PieceType.Rook,
+                    "Bishop" => PieceType.Bishop,
+                    "Knight" => PieceType.Knight,
+                    _ => PieceType.Queen
+                };
+
+                if (pendingPromotionPiece != null)
+                {
+                    game.Board.SetPiece(pendingPromotionPiece.Position, promoType, pendingPromotionPiece.IsWhite);
+                    pendingPromotionPiece = null;
+                    PromotionPopup.IsOpen = false;
+                    game.RefreshState();
+                    UpdateBoardDisplay();
+                    UpdateStatusText();
+                    switch (game.CurrentState)
+                    {
+                        case GameState.Checkmate:
+                            MessageBox.Show(game.IsWhiteTurn ? "CHECXKMATE BLACK WINS" : "CHECKMATE WHITE WINS", "geeg");
+                            break;
+                        case GameState.Stalemate:
+                            MessageBox.Show("STALEMATE", "geeg");
+                            break;
                     }
                 }
             }

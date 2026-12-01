@@ -1,16 +1,17 @@
 Pawns:
-promotions
-en croissant
-
-castling
+promotions     yes
+en croissant    oh god no ur last ok buddy
+   
+castling      yes done
 
 draws:
-threefold
-50 move
-i think 20 move rule exists
-insufeficent material 
+threefold        inc
+50 move no opawn or take in 50 mioveas will never happen  fr but idc
+i think 20 move rule exists nope but 75 does where draw is auto but ima js make 50 auto bc thats ezier
+insufeficent material == ez pz    (KvK KvB+K KvN+K      KBvKB same color bishops)    simplified to any pawn, rook, queen, 2+ minor pieces (if bishops they gotta be opposite colour complex)
 
 gui:
 all of it       - done pretty much, beautification maybe sur la futur
+restart game when done and/or new game button
 
 cleanup stuff i dont use 

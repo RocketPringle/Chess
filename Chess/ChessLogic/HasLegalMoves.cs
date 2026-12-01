@@ -1,4 +1,4 @@
-﻿using Chess.ChessLogic.Pieces;
+using Chess.ChessLogic.Pieces;
 using System;
 using System.Collections.Generic;
 using System.Text;

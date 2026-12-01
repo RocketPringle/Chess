@@ -23,7 +23,7 @@ namespace Chess.ChessLogic
                 PieceType.Rook => CheckRook(start, end, board),
                 PieceType.Bishop => CheckBishop(start, end, board),
                 PieceType.Queen => CheckQueen(start, end, board),
-                PieceType.King => CheckKing(start, end),
+                PieceType.King => CheckKing(start, end, board, (King)piece),
                 _ => false
             };
 
@@ -33,10 +33,66 @@ namespace Chess.ChessLogic
             }
 
             Board testBoard = board.Clone();
-            testBoard.MovePieceUnchecked(start, end);
+            if (piece is King && start.Row == end.Row && Math.Abs(start.Column - end.Column) == 2)
+            {
+                bool kingside = end.Column > start.Column;
+                Position rookStart = new Position(start.Row, kingside ? 7 : 0);
+                Position rookEnd = new Position(start.Row, kingside ? 5 : 3);
+                testBoard.MovePieceUnchecked(rookStart, rookEnd);
+                testBoard.MovePieceUnchecked(start, end);
+            }
+            else
+            {
+                testBoard.MovePieceUnchecked(start, end);
+            }
             return !IsCheck.Check(testBoard, piece.IsWhite);
         }
+        public static bool CanCastle(King king, Rook? rook, Position start, Position end, Board board)
+        {
+            int homeRow = king.IsWhite ? 7 : 0;
+            bool kingside = end.Column > start.Column;
+            int rookColumn = kingside ? 7 : 0;
+            int rookDestinationColumn = kingside ? 5 : 3;
 
+            if (rook == null ||
+                rook.IsWhite != king.IsWhite ||
+                !start.Equals(new Position(homeRow, 4)) ||
+                !end.Equals(new Position(homeRow, kingside ? 6 : 2)) ||
+                !rook.Position.Equals(new Position(homeRow, rookColumn)) ||
+                king.HasMoved || rook.HasMoved ||
+                board.GetPiece(end) != null)
+            {
+                return false;
+            }
+
+            int[] emptyColumns = kingside ? new[] { 5, 6 } : new[] { 1, 2, 3 };
+            foreach (int column in emptyColumns)
+            {
+                if (board.GetPiece(new Position(homeRow, column)) != null)
+                {
+                    return false;
+                }
+            }
+
+            if (IsCheck.Check(board, king.IsWhite))
+            {
+                return false;
+            }
+
+            int transitColumn = kingside ? 5 : 3;
+            Board transitBoard = board.Clone();
+            transitBoard.MovePieceUnchecked(start, new Position(homeRow, transitColumn));
+            if (IsCheck.Check(transitBoard, king.IsWhite))
+            {
+                return false;
+            }
+
+            Board finalBoard = board.Clone();
+            finalBoard.MovePieceUnchecked(new Position(homeRow, rookColumn),
+                                          new Position(homeRow, rookDestinationColumn));
+            finalBoard.MovePieceUnchecked(start, end);
+            return !IsCheck.Check(finalBoard, king.IsWhite);
+        }
         private static bool CheckPawn(Position start, Position end, bool isWhite, Board board)
         {
             int direction = isWhite ? -1 : 1;
@@ -147,12 +203,23 @@ namespace Chess.ChessLogic
                    CheckBishop(start, end, board);
         }
 
-        private static bool CheckKing(Position start, Position end)  // NOTE: IN FUTURE PREVENT MOVING INTO CHECK + ADD CASTLE
+        private static bool CheckKing(Position start, Position end, Board board, King piece) 
         {
             int rowDiff = Math.Abs(start.Row - end.Row);
             int columnDiff = Math.Abs(start.Column - end.Column);
-
-            return (columnDiff <= 1 && rowDiff <= 1);
+            
+            if (columnDiff != 2)
+            {
+                return (columnDiff <= 1 && rowDiff <= 1);
+            }
+            else if (rowDiff == 0 && start.Equals(new Position(piece.IsWhite ? 7 : 0, 4))) // castling attempt
+            {
+                return CanCastle(piece, board.GetPiece(new Position(piece.IsWhite ? 7 : 0, start.Column - end.Column < 0 ? 7 : 0)) as Rook, start, end, board);
+            }
+            else
+            {
+                return false;
+            }
         }
     }
 }

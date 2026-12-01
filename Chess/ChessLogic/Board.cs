@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Windows;
 using Chess.ChessLogic.Pieces;
 
 namespace Chess.ChessLogic
@@ -36,8 +37,23 @@ namespace Chess.ChessLogic
             {
                 return false;
             }
+            else if ((object)piece is King king && start.Row == end.Row && Math.Abs(start.Column - end.Column) == 2)
+            {
+                bool kingside = end.Column > start.Column;
+                int homeRow = king.IsWhite ? 7 : 0;
+                Position rookStart = new Position(homeRow, kingside ? 7 : 0);
+                Position rookEnd = new Position(homeRow, kingside ? 5 : 3);
 
-            if (!MoveLegalityChecker.Check(start, end, piece, this))
+                if (GetPiece(rookStart) is not Rook rook ||
+                    !MoveLegalityChecker.CanCastle(king, rook, start, end, this))
+                {
+                    return false;
+                }
+
+                MovePieceUnchecked(rookStart, rookEnd);
+                rook.HasMoved = true;
+            }
+            else if (!MoveLegalityChecker.Check(start, end, piece, this))
             {
                 return false;
             }
@@ -45,6 +61,16 @@ namespace Chess.ChessLogic
             BoardState[start.Row, start.Column] = null;
             BoardState[end.Row, end.Column] = piece;
             piece.SetPosition(end);
+
+            if (piece is King movedKing)
+            {
+                movedKing.HasMoved = true;
+            }
+            else if (piece is Rook movedRook)
+            {
+                movedRook.HasMoved = true;
+            }
+
             return true;
         }
 
@@ -59,6 +85,20 @@ namespace Chess.ChessLogic
             BoardState[start.Row, start.Column] = null;
             BoardState[end.Row, end.Column] = piece;
             piece.SetPosition(end);
+        }
+
+        public void SetPiece(Position position, PieceType type, bool isWhite)
+        {
+            Piece? piece = type switch
+            {
+                PieceType.Queen => new Queen(position, isWhite),
+                PieceType.Bishop => new Bishop(position, isWhite),
+                PieceType.Knight => new Knight(position, isWhite),
+                PieceType.Rook => new Rook(position, isWhite),
+                PieceType.Pawn => new Pawn(position, isWhite),
+                _ => null
+            };
+            BoardState[position.Row, position.Column] = piece;
         }
 
         public Board Clone()
@@ -81,9 +121,15 @@ namespace Chess.ChessLogic
                         PieceType.Pawn => new Pawn(position, piece.IsWhite),
                         PieceType.Knight => new Knight(position, piece.IsWhite),
                         PieceType.Bishop => new Bishop(position, piece.IsWhite),
-                        PieceType.Rook => new Rook(position, piece.IsWhite),
+                        PieceType.Rook => new Rook(position, piece.IsWhite)
+                        {
+                            HasMoved = piece is Rook rook && rook.HasMoved
+                        },
                         PieceType.Queen => new Queen(position, piece.IsWhite),
-                        PieceType.King => new King(position, piece.IsWhite),
+                        PieceType.King => new King(position, piece.IsWhite)
+                        {
+                            HasMoved = piece is King king && king.HasMoved
+                        },
                         _ => null
                     };
                 }

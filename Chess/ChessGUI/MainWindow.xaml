@@ -9,5 +9,12 @@
     <Grid>
         <UniformGrid Rows="8" Columns="8" x:Name="ChessBoard" Margin="93,51,357,33"/>
         <TextBlock x:Name="StatusText" Text="Whites turn" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="-275,10,0,0"/>
+        <Popup x:Name="PromotionPopup" Placement="Bottom" AllowsTransparency="True" StaysOpen="True">
+            <Border Background="White" Padding="10">
+                <StackPanel>
+                    <Button Content="Queen" Tag="Queen" Click="PromotionButton_Click"/>
+                    <Button Content="Rook" Tag="Rook" Click="PromotionButton_Click"/>
+                    <Button Content="Bishop" Tag="Bishop" Click="PromotionButton_Click"/>
+                    <Button Content="Knight" Tag="Knight" Click="PromotionButton_Click"/> </StackPanel> </Border> </Popup>
     </Grid>
 </Window>

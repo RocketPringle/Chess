@@ -6,9 +6,11 @@ namespace Chess.ChessLogic.Pieces
 {
     public class Rook : Piece
     {
+        public bool HasMoved { get; set; }
         public Rook(Position position, bool isWhite)
             : base(PieceType.Rook, position, isWhite)
         {
+            HasMoved = false;
         }
     }
 }
