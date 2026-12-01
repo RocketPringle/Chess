@@ -57,6 +57,11 @@ namespace Chess.ChessLogic
             {
                 return false;
             }
+            else if (piece is Pawn && GetPiece(new Position(start.Row, end.Column)) is Pawn adjacentPawn && adjacentPawn.EnPassantable)
+            {
+                Position capturedPawnPosition = new Position(start.Row, end.Column);
+                BoardState[capturedPawnPosition.Row, capturedPawnPosition.Column] = null;
+            }
 
             BoardState[start.Row, start.Column] = null;
             BoardState[end.Row, end.Column] = piece;
@@ -80,6 +85,11 @@ namespace Chess.ChessLogic
             if (piece == null)
             {
                 return;
+            }
+            else if (piece is Pawn && GetPiece(new Position(start.Row, end.Column)) is Pawn adjacentPawn && adjacentPawn.EnPassantable)
+            {
+                Position capturedPawnPosition = new Position(start.Row, end.Column);
+                BoardState[capturedPawnPosition.Row, capturedPawnPosition.Column] = null;
             }
 
             BoardState[start.Row, start.Column] = null;
@@ -118,7 +128,10 @@ namespace Chess.ChessLogic
                     Position position = new Position(row, column);
                     state[row, column] = piece.Type switch
                     {
-                        PieceType.Pawn => new Pawn(position, piece.IsWhite),
+                        PieceType.Pawn => new Pawn(position, piece.IsWhite)
+                        {
+                            EnPassantable = piece is Pawn pawn && pawn.EnPassantable
+                        },
                         PieceType.Knight => new Knight(position, piece.IsWhite),
                         PieceType.Bishop => new Bishop(position, piece.IsWhite),
                         PieceType.Rook => new Rook(position, piece.IsWhite)

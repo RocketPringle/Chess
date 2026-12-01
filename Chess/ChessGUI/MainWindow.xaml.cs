@@ -293,5 +293,14 @@ namespace Chess.ChessGUI
                 }
             }
         }
+        private void NewGameButton_Click(object sender, RoutedEventArgs e)
+        {
+            game = new Game();
+            selectedPosition = null;
+            legalMoves.Clear();
+            pendingPromotionPiece = null;
+            UpdateBoardDisplay();
+            UpdateStatusText();
+        }
     }
 }

@@ -16,5 +16,6 @@
                     <Button Content="Rook" Tag="Rook" Click="PromotionButton_Click"/>
                     <Button Content="Bishop" Tag="Bishop" Click="PromotionButton_Click"/>
                     <Button Content="Knight" Tag="Knight" Click="PromotionButton_Click"/> </StackPanel> </Border> </Popup>
+        <Button x:Name="NewGameButton" Content="New Game" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="67,12,0,0" Width="100" Click="NewGameButton_Click"/> 
     </Grid>
 </Window>

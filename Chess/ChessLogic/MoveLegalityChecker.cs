@@ -97,13 +97,20 @@ namespace Chess.ChessLogic
         {
             int direction = isWhite ? -1 : 1;
 
-            if (Math.Abs(start.Column - end.Column) == 1 &&
-                end.Row - start.Row == direction &&
-                board.GetPiece(end) != null && board.GetPiece(end)!.IsWhite != isWhite)
+            if (Math.Abs(start.Column - end.Column) == 1 && end.Row - start.Row == direction)
             {
-                return true;
+                if (board.GetPiece(end) != null && board.GetPiece(end)!.IsWhite != isWhite)
+                {
+                    return true;
+                }
+                if (board.GetPiece(new Position(start.Row, end.Column)) is Pawn adjacentPawn &&
+                    adjacentPawn.IsWhite != isWhite &&
+                    adjacentPawn.EnPassantable
+                    && board.GetPiece(end) == null)
+                {
+                    return true;
+                }
             }
-
             if (start.Column == end.Column &&
                 end.Row - start.Row == direction &&
                 board.GetPiece(end) == null)

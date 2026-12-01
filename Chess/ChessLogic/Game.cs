@@ -33,8 +33,17 @@ namespace Chess.ChessLogic
             }
             if (Board.MovePiece(startPosition, endPosition))
             {
-                IsWhiteTurn = !IsWhiteTurn;
-                CurrentState = CheckState();
+                for (int row = 0; row < 8; row++)
+                {
+                    for (int column = 0; column < 8; column++)
+                    {
+                        if (Board.GetPiece(new Position(row, column)) is Pawn toEditPawn)
+                        {
+                            toEditPawn.EnPassantable = false;
+                        }
+                    }
+                }
+
                 if (startPiece is King king)
                 {
                     king.HasMoved = true;
@@ -43,6 +52,13 @@ namespace Chess.ChessLogic
                 {
                     rook.HasMoved = true;
                 }
+                if (startPiece is Pawn pawn && Math.Abs(startPosition.Row - endPosition.Row) == 2)
+                {
+                    pawn.EnPassantable = true;
+                }
+
+                IsWhiteTurn = !IsWhiteTurn;
+                CurrentState = CheckState();
                 return true;
             }
             return false;
