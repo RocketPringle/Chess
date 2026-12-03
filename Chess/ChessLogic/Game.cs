@@ -11,7 +11,7 @@ namespace Chess.ChessLogic
         public bool IsWhiteTurn { get; private set; }
         public GameState CurrentState { get; private set; }
 
-        public Game(bool FENGame = false, Board board = null, bool isWhiteTurn = true)
+        public Game(bool FENGame = false, Board? board = null, bool isWhiteTurn = true)
         {
             if (!FENGame)
             {
@@ -21,7 +21,7 @@ namespace Chess.ChessLogic
             }
             else
             {
-                Board = board;
+                Board = board == null ? SetupBoard.Setup() : board;
                 IsWhiteTurn = isWhiteTurn;
                 CurrentState = CheckState();
             }

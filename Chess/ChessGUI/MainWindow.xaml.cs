@@ -1,5 +1,7 @@
 using Chess.ChessLogic;
 using Chess.ChessLogic.Pieces;
+using Microsoft.VisualBasic;
+using System.Collections.Generic;
 using System.Data.Common;
 using System.Text;
 using System.Windows;
@@ -11,7 +13,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using System.Collections.Generic;
 
 namespace Chess.ChessGUI
 {
@@ -31,7 +32,9 @@ namespace Chess.ChessGUI
         {
             InitializeComponent();
             game = new Game();
+            // game = FENConverter.Convert("r4rk1/ppq1n1p1/1bn1p1b1/3p1pPp/3P3P/P1P1BQ1N/1P3P2/RN1BK2R w KQ f6 0 15");
             BuildBoard();
+            UpdateStatusText();
         }
         private Image GetPieceImage(Piece piece)
         {
@@ -44,7 +47,7 @@ namespace Chess.ChessGUI
                 PieceType.Knight => piece.IsWhite ? "nl" : "nd",
                 PieceType.Pawn => piece.IsWhite ? "pl" : "pd",
                 _ => ""
-            }; 
+            };
 
             string path = $"/Chess;component/Assets/Pieces/Chess_{pieceCode}.png";
             BitmapImage bitmapImage = new BitmapImage(new Uri(path, UriKind.Relative));
@@ -85,7 +88,7 @@ namespace Chess.ChessGUI
                     moveIndicators.Add(square, indicator);
                     checkIndicators.Add(square, checkIndicator);
                     grid.Children.Add(indicator);
-                    grid.Children.Insert(0,checkIndicator);
+                    grid.Children.Insert(0, checkIndicator);
                     square.Content = grid;
                     ChessBoard.Children.Add(square);
                 }
@@ -135,7 +138,7 @@ namespace Chess.ChessGUI
                                     PromotionPopup.PlacementTarget = square;
                                     PromotionPopup.IsOpen = true;
                                 }
-                                else 
+                                else
                                 {
                                     game.RefreshState();
                                     UpdateBoardDisplay();
@@ -149,7 +152,7 @@ namespace Chess.ChessGUI
                                         case GameState.Stalemate:
                                             MessageBox.Show("STALEMATE", "geeg");
                                             break;
-                                   }
+                                    }
                                 }
                             }
                         }
@@ -301,6 +304,20 @@ namespace Chess.ChessGUI
             pendingPromotionPiece = null;
             UpdateBoardDisplay();
             UpdateStatusText();
+        }
+        private void FENButton_Click(object sender, RoutedEventArgs e)
+        {
+            string fen = Interaction.InputBox("Enter FEN:", "Load Position");
+
+            if (fen != "")
+            {
+                game = FENConverter.Convert(fen);
+                selectedPosition = null;
+                legalMoves.Clear();
+                pendingPromotionPiece = null;
+                UpdateBoardDisplay();
+                UpdateStatusText();
+            }
         }
     }
 }

@@ -7,10 +7,10 @@ namespace Chess.ChessLogic.Pieces
     public class Pawn : Piece
     {
         public bool EnPassantable { get; set; }
-        public Pawn(Position position, bool isWhite)
+        public Pawn(Position position, bool isWhite, bool enPassantable = false)
             : base(PieceType.Pawn, position, isWhite)
         {
-            EnPassantable = false;
+            EnPassantable = enPassantable;
         }
     }
 }

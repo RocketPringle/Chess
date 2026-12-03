@@ -7,10 +7,10 @@ namespace Chess.ChessLogic.Pieces
     public class King : Piece
     {
         public bool HasMoved { get; set; }
-        public King(Position position, bool isWhite)
+        public King(Position position, bool isWhite, bool hasMoved = false)
             : base(PieceType.King, position, isWhite)
         {
-            HasMoved = false;
+            HasMoved = hasMoved;
         }
     }
 }
