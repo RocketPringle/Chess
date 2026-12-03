@@ -88,7 +88,7 @@ namespace Chess.ChessLogic
                     }
                 }
                 Board board = new Board(boardState);
-                return new Game(true, board, isWhiteTurn: fields[1] == "w", the50MoveRuleCounter: Convert.ToInt32(fields[4]));
+                return new Game(true, board, isWhiteTurn: fields[1] == "w", the50MoveRuleCounter: Convert.ToInt32(fields[4]) / 2);
             }
             catch (Exception ex)
             {
