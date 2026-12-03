@@ -30,7 +30,7 @@ namespace Chess.ChessLogic
             return BoardState[position.Row, position.Column];
         }
 
-        public bool MovePiece(Position start, Position end)
+        internal bool MovePiece(Position start, Position end, Game game)
         {
             Piece? piece = GetPiece(start);
             if (piece == null || start.Equals(end) || GetPiece(end)?.IsWhite == piece.IsWhite)
@@ -61,6 +61,15 @@ namespace Chess.ChessLogic
             {
                 Position capturedPawnPosition = new Position(start.Row, end.Column);
                 BoardState[capturedPawnPosition.Row, capturedPawnPosition.Column] = null;
+            }
+
+            if (piece is Pawn || GetPiece(end) != null)
+            {
+                game.The50MoveRuleCounter = 0;
+            }
+            else if (!game.IsWhiteTurn)
+            {
+                game.The50MoveRuleCounter++;
             }
 
             BoardState[start.Row, start.Column] = null;

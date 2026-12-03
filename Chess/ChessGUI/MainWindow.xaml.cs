@@ -115,10 +115,17 @@ namespace Chess.ChessGUI
         }
         private void Square_Click(object sender, RoutedEventArgs e)
         {
+            if (game.CurrentState == GameState.Draw)
+            {
+               // MessageBox.Show("e");
+                NewGameButton_Click("", new System.Windows.RoutedEventArgs()); 
+            }
+
             if (PromotionPopup.IsOpen)
             {
                 return;
             }
+
             if (sender is Button square)
             {
                 if (square.Tag is Position position)
@@ -311,10 +318,11 @@ namespace Chess.ChessGUI
 
             if (fen != "")
             {
-                game = FENConverter.Convert(fen);
+                game = FENConverter.ConvertFrom(fen);
                 selectedPosition = null;
                 legalMoves.Clear();
                 pendingPromotionPiece = null;
+                game.pastBoards.Clear();
                 UpdateBoardDisplay();
                 UpdateStatusText();
             }

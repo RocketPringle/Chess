@@ -14,6 +14,7 @@ namespace Chess.ChessLogic
         Playing,
         Check,
         Checkmate,
-        Stalemate
+        Stalemate,
+        Draw
     }
 }

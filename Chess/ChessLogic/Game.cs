@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Windows;
 using Chess.ChessLogic.Pieces;
 
 namespace Chess.ChessLogic
@@ -10,21 +11,29 @@ namespace Chess.ChessLogic
         public Board Board { get; private set; }
         public bool IsWhiteTurn { get; private set; }
         public GameState CurrentState { get; private set; }
-
-        public Game(bool FENGame = false, Board? board = null, bool isWhiteTurn = true)
+        public Dictionary<string, int> pastBoards = new Dictionary<string, int>();
+        string FENGame = "";
+        string FENPosition = "";
+        public int The50MoveRuleCounter { get; set; } 
+        public Game(bool FENGame = false, Board? board = null, bool isWhiteTurn = true, int the50MoveRuleCounter = 0)
         {
-            if (!FENGame)
+            The50MoveRuleCounter = the50MoveRuleCounter;
+            if (FENGame)
+            {
+                Board = board == null ? SetupBoard.Setup() : board;
+                IsWhiteTurn = isWhiteTurn;
+                CurrentState = CheckState();
+
+            }
+            else
             {
                 Board = SetupBoard.Setup();
                 IsWhiteTurn = true;
                 CurrentState = GameState.Playing;
             }
-            else
-            {
-                Board = board == null ? SetupBoard.Setup() : board;
-                IsWhiteTurn = isWhiteTurn;
-                CurrentState = CheckState();
-            }
+            string FENGameString = FENConverter.ConvertTo(this);
+            FENPosition = FENGameString.Split(' ')[0];
+            pastBoards[FENPosition] = 1;
         }
         /// <summary>
         /// Attempts to move a piece between two board positions.
@@ -40,7 +49,7 @@ namespace Chess.ChessLogic
             {
                 return false;
             }
-            if (Board.MovePiece(startPosition, endPosition))
+            if (Board.MovePiece(startPosition, endPosition, this))
             {
                 for (int row = 0; row < 8; row++)
                 {
@@ -65,9 +74,27 @@ namespace Chess.ChessLogic
                 {
                     pawn.EnPassantable = true;
                 }
+                /*
+                pastBoards.TryGetValue(Board, out int count);
+                pastBoards[Board] = count + 1;
+                if (pastBoards[Board] >= 3)
+                {
+                    CurrentState = GameState.Draw;
+                }
+                */
+                FENGame = FENConverter.ConvertTo(this);    // get only board state
+                FENPosition = FENGame.Split(' ')[0];
+                if (pastBoards.ContainsKey(FENPosition))
+                {
+                    pastBoards[FENPosition]++;
+                }
+                else
+                {
+                    pastBoards[FENPosition] = 1;
+                }
 
                 IsWhiteTurn = !IsWhiteTurn;
-                CurrentState = CheckState();
+                // CurrentState = CheckState();
                 return true;
             }
             return false;
@@ -93,6 +120,16 @@ namespace Chess.ChessLogic
         /// <returns>The game state based on the presence of legal moves and whether the current player's king is in check.</returns>
         private GameState CheckState()
         {
+            if (pastBoards[FENPosition] >= 3)
+            {
+                MessageBox.Show("Draw gg idk how to do this so if u click as sqaure it starts a new game for u\n\n\n thank me later");
+                return GameState.Draw;
+            }
+            if (The50MoveRuleCounter >= 50)
+            {
+                MessageBox.Show("how\n\n\nclick a square\n\n\n(50 move rule)");
+                return GameState.Draw;
+            }
             return (IsCheck.Check(Board, IsWhiteTurn), HasLegalMoves.Check(IsWhiteTurn, Board)) switch
             {
                 (true, false) => GameState.Checkmate,

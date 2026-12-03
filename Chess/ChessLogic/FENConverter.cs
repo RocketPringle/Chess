@@ -10,7 +10,7 @@ namespace Chess.ChessLogic
 {
     internal class FENConverter
     {
-        public static Game Convert(string fenString)
+        public static Game ConvertFrom(string fenString)
         {
             try
             {
@@ -88,13 +88,90 @@ namespace Chess.ChessLogic
                     }
                 }
                 Board board = new Board(boardState);
-                return new Game(true, board, isWhiteTurn: fields[1] == "w");
+                return new Game(true, board, isWhiteTurn: fields[1] == "w", the50MoveRuleCounter: Convert.ToInt32(fields[4]));
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Ur fen is wrong stupid: {ex.Message}\nGet a default board bozo");
                 return new Game();
             }
+        }
+        public static string ConvertTo(Game game)
+        {
+            StringBuilder fenBuilder = new StringBuilder();
+            for (int row = 0; row < 8; row++)
+            {
+                int emptyCount = 0;
+                for (int column = 0; column < 8; column++)
+                {
+                    Piece? piece = game.Board.GetPiece(new Position(row, column));
+                    if (piece == null)
+                    {
+                        emptyCount++;
+                    }
+                    else
+                    {
+                        if (emptyCount > 0)
+                        {
+                            fenBuilder.Append(emptyCount);
+                            emptyCount = 0;
+                        }
+                        char pieceChar = piece.Type switch
+                        {
+                            PieceType.Pawn => 'P',
+                            PieceType.Rook => 'R',
+                            PieceType.Knight => 'N',
+                            PieceType.Bishop => 'B',
+                            PieceType.Queen => 'Q',
+                            PieceType.King => 'K',
+                            _ => throw new Exception("") // also write ts
+                        };
+                        fenBuilder.Append(piece.IsWhite ? pieceChar : char.ToLower(pieceChar));
+
+                    }
+                }
+                fenBuilder.Append(emptyCount > 0 ? emptyCount : "");
+                fenBuilder.Append(row < 7 ? '/' : ' ');
+            }
+            fenBuilder.Append(game.IsWhiteTurn ? 'w' : 'b');
+            fenBuilder.Append(' ');
+            // queenside white
+            if (game.Board.GetPiece(new Position(7, 0)) is Rook whiteQueensideRook && !whiteQueensideRook.HasMoved &&
+                game.Board.GetPiece(new Position(7, 4)) is King whiteKing && !whiteKing.HasMoved)
+            {
+                fenBuilder.Append('Q');
+            }
+            // kingside white
+            if (game.Board.GetPiece(new Position(7, 7)) is Rook whiteKingsideRook && !whiteKingsideRook.HasMoved &&
+                game.Board.GetPiece(new Position(7, 4)) is King whiteKing2 && !whiteKing2.HasMoved)
+            {
+                fenBuilder.Append('K');
+            }
+            // queenside black
+            if (game.Board.GetPiece(new Position(0, 0)) is Rook blackQueensideRook && !blackQueensideRook.HasMoved &&
+                game.Board.GetPiece(new Position(0, 4)) is King blackKing && !blackKing.HasMoved)
+            {
+                fenBuilder.Append('q');
+            }
+            // kingside black
+            if (game.Board.GetPiece(new Position(0, 7)) is Rook blackKingsideRook && !blackKingsideRook.HasMoved &&
+                game.Board.GetPiece(new Position(0, 4)) is King blackKing2 && !blackKing2.HasMoved)
+            {
+                fenBuilder.Append('k');
+            }
+
+            if (fenBuilder[fenBuilder.Length - 1] == ' ')
+            {
+                fenBuilder.Append('-');
+            }
+
+            // en croissant tba
+
+
+
+            // add move counts when they matter and get rid of a dash when u did en pannast
+            fenBuilder.Append(" - - -");
+            return fenBuilder.ToString();
         }
     }
 }
