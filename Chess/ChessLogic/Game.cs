@@ -120,7 +120,7 @@ namespace Chess.ChessLogic
         /// <returns>The game state based on the presence of legal moves and whether the current player's king is in check.</returns>
         private GameState CheckState()
         {
-            if (pastBoards[FENPosition] >= 3)
+            if (pastBoards.Count > 0 && pastBoards[FENPosition] >= 3)
             {
                 MessageBox.Show("Draw gg idk how to do this so if u click as sqaure it starts a new game for u\n\n\n thank me later");
                 return GameState.Draw;
